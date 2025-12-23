@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Профиль</p>
+        <h1>Личный кабинет</h1>
+        <p class="text-muted">Управляйте записями и просматривайте историю.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'booking:select_master' %}">Записаться</a>
+</div>
+
+<section class="panel">
+    <div class="panel__header">
+        <h3>Данные профиля</h3>
+    </div>
+    <p><strong>Логин:</strong> {{ user.username }}</p>
+    {% if user.email %}
+        <p><strong>Email:</strong> {{ user.email }}</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <div class="panel__header">
+        <h3>Ближайшая запись</h3>
+    </div>
+    {% if upcoming %}
+        <div class="appointment-card">
+            <div>
+                <p class="appointment-card__title">{{ upcoming.service.title }}</p>
+                <p class="text-muted">{{ upcoming.master.name }} · {{ upcoming.start_at|date:"j E Y, H:i" }}</p>
+                <p class="text-muted">Локация: {{ upcoming.location.title }} — {{ upcoming.location.address }}</p>
+                <span class="status status--scheduled">Запланирована</span>
+            </div>
+            <form method="post" action="{% url 'booking:cancel_appointment' upcoming.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Отменить</button>
+            </form>
+        </div>
+    {% else %}
+        <p class="text-muted">Ближайшей записи нет.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <div class="panel__header">
+        <h3>История услуг</h3>
+    </div>
+    {% if history %}
+        <div class="table">
+            <div class="table__row table__header">
+                <div>Дата</div>
+                <div>Мастер</div>
+                <div>Услуга</div>
+                <div>Статус</div>
+            </div>
+            {% for item in history %}
+                <div class="table__row">
+                    <div>{{ item.start_at|date:"j E Y, H:i" }}</div>
+                    <div>{{ item.master.name }}</div>
+                    <div>{{ item.service.title }}</div>
+                    <div>
+                        {% if item.status == "scheduled" %}
+                            <span class="status status--scheduled">Запланирована</span>
+                        {% elif item.status == "cancelled" %}
+                            <span class="status status--cancelled">Отменена</span>
+                        {% else %}
+                            <span class="status status--completed">Завершена</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">История пока пуста.</p>
+    {% endif %}
+</section>
+{% endblock %}

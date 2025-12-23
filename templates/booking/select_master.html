@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Выбор мастера{% endblock %}
+
+{% block content %}
+<div class="steps">
+    <span class="step step--active">1. Мастер</span>
+    <span class="step">2. Услуга</span>
+    <span class="step">3. Время</span>
+    <span class="step">4. Подтверждение</span>
+</div>
+
+<div class="panel">
+    <div class="panel__header">
+        <div>
+            <p class="eyebrow">Шаг 1</p>
+            <h2>Выберите мастера</h2>
+            {% if selected_service %}
+                <p class="text-muted">Услуга: {{ selected_service.title }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <form method="post" action="{% url 'booking:select_master' %}{% if selected_service_id %}?service_id={{ selected_service_id }}{% endif %}">
+        {% csrf_token %}
+        <div class="radio-list">
+            {% with selected_value=form.master.value %}
+                {% for master in form.fields.master.queryset %}
+                    <label class="radio-item">
+                        <input type="radio" name="{{ form.master.html_name }}" value="{{ master.id }}"
+                               {% if selected_value|stringformat:"s" == master.id|stringformat:"s" %}checked{% endif %} required>
+                        <div>
+                            <strong>{{ master.name }}</strong>
+                            <p class="text-muted">{{ master.experience_years }} лет опыта</p>
+                            {% if master.bio %}
+                                <p class="text-muted">{{ master.bio }}</p>
+                            {% endif %}
+                        </div>
+                    </label>
+                {% endfor %}
+            {% endwith %}
+            {% if form.master.errors %}
+                <p class="error">{{ form.master.errors.0 }}</p>
+            {% endif %}
+        </div>
+        {% if selected_service_id %}
+            <input type="hidden" name="service_id" value="{{ selected_service_id }}">
+        {% endif %}
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Продолжить</button>
+            <a class="btn btn-ghost" href="{% url 'booking:masters' %}">Вернуться к списку мастеров</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

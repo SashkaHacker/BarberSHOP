@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Барбершоп BarberTime{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">BarberTime</p>
+        <h1>Чистый стиль без очередей</h1>
+        <p class="lead">Выберите мастера, услугу и удобное время. Наши барберы ждут вас каждый день.</p>
+        <div class="actions">
+            <a class="btn btn-primary" href="{% url 'booking:select_master' %}">Записаться</a>
+            <a class="btn btn-ghost" href="/masters/">Выбрать мастера</a>
+        </div>
+    </div>
+    <div class="hero__card">
+        <h3>Комфорт и качество</h3>
+        <p>Уютные кресла, свежие напитки и мастерство барберов — всё для идеального результата.</p>
+    </div>
+</section>
+
+{% if user.is_authenticated %}
+    {% if upcoming %}
+        <section class="panel">
+            <div class="panel__header">
+                <h2>Ближайшая запись</h2>
+            </div>
+            <div class="appointment-card">
+                <div>
+                    <p class="appointment-card__title">{{ upcoming.service.title }}</p>
+                    <p class="text-muted">{{ upcoming.master.name }} · {{ upcoming.start_at|date:"j E Y, H:i" }}</p>
+                    <p class="text-muted">Локация: {{ upcoming.location.title }} — {{ upcoming.location.address }}</p>
+                    <span class="status status--scheduled">Запланирована</span>
+                </div>
+                <form method="post" action="{% url 'booking:cancel_appointment' upcoming.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Отменить</button>
+                </form>
+            </div>
+        </section>
+    {% else %}
+        <section class="panel">
+            <div class="panel__header">
+                <h2>Нет активных записей</h2>
+            </div>
+            <p class="text-muted">Забронируйте время у любимого мастера.</p>
+            <a class="btn btn-primary" href="{% url 'booking:select_master' %}">Записаться</a>
+        </section>
+    {% endif %}
+{% endif %}
+
+<section class="grid two-cols">
+    <div class="panel">
+        <h3>Почему мы</h3>
+        <ul class="list">
+            <li>Опытные мастера и современное оборудование</li>
+            <li>Понятные цены без скрытых доплат</li>
+            <li>Онлайн-запись на удобное время</li>
+        </ul>
+    </div>
+    <div class="panel">
+        <h3>Адреса</h3>
+        {% for location in locations %}
+            <div class="location">
+                <p class="location__title">{{ location.title }}</p>
+                <p class="text-muted">{{ location.address }}</p>
+                {% if location.phone %}
+                    <p class="text-muted">Тел: {{ location.phone }}</p>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p>Адреса пока не добавлены.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

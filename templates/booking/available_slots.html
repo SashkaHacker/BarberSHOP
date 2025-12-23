@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Выбор времени{% endblock %}
+
+{% block content %}
+<div class="steps">
+    <span class="step step--done">1. Мастер</span>
+    <span class="step step--done">2. Услуга</span>
+    <span class="step step--active">3. Время</span>
+    <span class="step">4. Подтверждение</span>
+</div>
+
+<div class="panel">
+    <div class="panel__header">
+        <div>
+            <p class="eyebrow">Шаг 3</p>
+            <h2>Выберите дату и время</h2>
+            <p class="text-muted">{{ master.name }} · {{ service.title }} ({{ service.duration_minutes }} мин)</p>
+        </div>
+    </div>
+    <form method="get" action="{% url 'booking:available_slots' %}" class="filter">
+        <input type="hidden" name="master_id" value="{{ master.id }}">
+        <input type="hidden" name="service_id" value="{{ service.id }}">
+        {{ date_form.date }}
+        <button type="submit" class="btn btn-secondary">Показать</button>
+    </form>
+
+    {% if not working_hours %}
+        <p class="text-muted">В этот день мастер не работает.</p>
+    {% else %}
+        {% if slots %}
+            <div class="slots-grid">
+                {% for slot in slots %}
+                    <form method="post" action="{% url 'booking:confirm_booking' %}" class="slot">
+                        {% csrf_token %}
+                        <input type="hidden" name="master_id" value="{{ master.id }}">
+                        <input type="hidden" name="service_id" value="{{ service.id }}">
+                        <input type="hidden" name="slot" value="{{ slot.isoformat }}">
+                        <button type="submit" class="btn btn-slot">{{ slot|date:"j E Y, H:i" }}</button>
+                    </form>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">Свободных слотов нет. Выберите другую дату.</p>
+        {% endif %}
+    {% endif %}
+</div>
+
+<div class="actions">
+    <a class="btn btn-ghost" href="{% url 'booking:select_service' %}?master_id={{ master.id }}">Назад к услуге</a>
+</div>
+{% endblock %}
